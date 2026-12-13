@@ -50,6 +50,9 @@ OTP_EXPOSE_IN_RESPONSE = config(
     default=DEBUG,
     cast=bool,
 )
+# Swagger UI (/api/docs/), ReDoc (/api/redoc/), dan schema OpenAPI (/api/schema/).
+# Bawaannya mengikuti DEBUG; set DJANGO_API_DOCS_ENABLED untuk mengaturnya sendiri.
+API_DOCS_ENABLED = config("DJANGO_API_DOCS_ENABLED", default=DEBUG, cast=bool)
 
 ALLOWED_HOSTS = config(
     "DJANGO_ALLOWED_HOSTS",
@@ -122,6 +125,8 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'django_celery_results',
     'django_celery_beat',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
 ]
 
 CELERY_BEAT_SCHEDULE = {
@@ -143,6 +148,7 @@ AUTH_USER_MODEL = "users.Akun"
 
 REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "users.exceptions.custom_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
@@ -172,6 +178,53 @@ SIMPLE_JWT = {
 }
 
 USERNAME_FIELD = "penduduk"
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "DEKSTRA API · Monolithic",
+    "VERSION": "1.0.0",
+    "DESCRIPTION": """
+Backend layanan administrasi desa: registrasi warga, pengajuan surat,
+persetujuan berjenjang RT → RW → Admin → Kepala Desa, dan unduh dokumen.
+
+**Cara mencoba endpoint terlindungi**
+
+1. `POST /auth/otp/request/login/` dengan NIK dan password. Di development,
+   kode OTP ikut muncul di respons (`DJANGO_OTP_EXPOSE_IN_RESPONSE=true`).
+2. `POST /auth/login/` dengan NIK, password, dan OTP, lalu salin nilai `access`.
+3. Klik **Authorize**, tempel token tanpa awalan `Bearer`.
+
+Akun contoh dari `seed_dev.py`: Admin `1234567890123456` / `admin`.
+
+| Field | Nilai |
+| --- | --- |
+| `peran` | 1 Warga · 2 RT · 3 RW · 4 Kepala Desa · 5 Admin |
+| `tahap` | 1 RT · 2 RW · 3 Admin · 4 Kepala Desa |
+| `aksi` persetujuan | 1 Ajukan · 2 Setuju · 3 Tolak |
+| `status_verifikasi` | 1 Ditinjau · 2 Ditolak · 3 Disetujui |
+""",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "PREPROCESSING_HOOKS": ["users.openapi.exclude_non_public_paths"],
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {
+        "persistAuthorization": True,
+        "displayRequestDuration": True,
+        "docExpansion": "none",
+        "filter": True,
+    },
+    "TAGS": [
+        {"name": "Auth", "description": "Login dengan OTP, refresh token, dan reset password."},
+        {"name": "Wilayah", "description": "Data RW/RT untuk formulir registrasi."},
+        {"name": "Registrasi & Verifikasi", "description": "Pendaftaran akun warga dan verifikasi oleh Admin."},
+        {"name": "Pengajuan Surat", "description": "Pengajuan surat dan upload berkas persyaratan oleh warga."},
+        {"name": "Persetujuan", "description": "Antrean dan keputusan persetujuan RT, RW, Admin, dan Kepala Desa."},
+        {"name": "Riwayat & Dokumen", "description": "Riwayat pengajuan warga dan unduh dokumen final."},
+        {"name": "Profil & Dashboard", "description": "Profil pengguna dan ringkasan dashboard per peran."},
+        {"name": "Notifikasi", "description": "Daftar notifikasi dan tandai sudah dibaca."},
+    ],
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

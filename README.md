@@ -53,8 +53,28 @@ docker compose ps
 ```
 
 Migrasi dan collectstatic dijalankan oleh service `migrate`. Setelah `web` healthy,
-tersedia [health endpoint](http://localhost:8000/health/) dan
-[Django Admin](http://localhost:8000/admin/).
+tersedia [health endpoint](http://localhost:8000/health/),
+[Django Admin](http://localhost:8000/admin/), dan
+[Swagger UI](http://localhost:8000/api/docs/).
+
+## 📖 Dokumentasi API (Swagger)
+
+| URL | Isi |
+| --- | --- |
+| [`/api/docs/`](http://localhost:8000/api/docs/) | Swagger UI untuk membaca dan mencoba endpoint |
+| [`/api/redoc/`](http://localhost:8000/api/redoc/) | Tampilan baca ReDoc |
+| [`/api/schema/`](http://localhost:8000/api/schema/) | File OpenAPI 3 (YAML; `?format=json` untuk JSON) |
+
+Cara mencoba endpoint terlindungi:
+
+1. `POST /auth/otp/request/login/` dengan NIK dan password. OTP muncul di respons
+   selama `DJANGO_OTP_EXPOSE_IN_RESPONSE=true`.
+2. `POST /auth/login/` dengan NIK, password, dan OTP, lalu salin nilai `access`.
+3. Klik **Authorize**, tempel token tanpa awalan `Bearer`.
+
+Docs aktif mengikuti `DJANGO_DEBUG`, dan bisa diatur sendiri lewat
+`DJANGO_API_DOCS_ENABLED`. Di production bawaannya mati. Isi dokumentasi per
+endpoint ada di `users/openapi.py`; logika `users/views.py` tidak diubah.
 
 **Data demo lokal**, setelah migrasi berhasil:
 
@@ -90,6 +110,7 @@ Base URL backend tanpa tambahan `/api` atau akhiran `/`.
 | `DJANGO_SECRET_KEY` | Secret aplikasi |
 | `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS` | Debug dan host yang diizinkan |
 | `DJANGO_OTP_EXPOSE_IN_RESPONSE` | OTP pada respons untuk development |
+| `DJANGO_API_DOCS_ENABLED` | Swagger UI dan schema OpenAPI, bawaan mengikuti debug |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Konfigurasi database |
 | `WEB_PORT` | Port browser, bawaan `8000` |
 | `EMAIL_BACKEND` | Console atau SMTP backend |
@@ -116,8 +137,8 @@ Contoh `.env` memakai console email backend. Stack berisi `db`, `redis`, `migrat
 | Dokumen | `/berkas/<token>` |
 
 Endpoint terlindungi memakai `Authorization: Bearer <access_token>` sesuai izin.
-Detail payload dan validasi ada di `users/urls.py`, `users/serializers.py`, dan
-`users/views.py`.
+Contoh payload dan respons tiap endpoint ada di [Swagger UI](http://localhost:8000/api/docs/);
+validasinya ada di `users/serializers.py` dan `users/views.py`.
 
 | Lokasi | Isi |
 | --- | --- |

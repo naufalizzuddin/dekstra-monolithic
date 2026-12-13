@@ -1,5 +1,6 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
+from . import openapi  # noqa: F401  mendaftarkan dokumentasi Swagger untuk view di bawah
 from .views import VerifikasiPendaftaranAkunListView, NotifikasiTandaiDibacaView, NotifikasiListView, WilayahRTListView, WilayahRWListView, LoginJWTView, RegisterJWTView, OTPJWTView, LoginOTPRequestJWTView, OTPRequestJWTView, PengajuanSuratJWTView, BerkasSuratJWTView, RiwayatPersetujuanJWTView, RiwayatPersetujuanListJWTView, RiwayatPengajuanWargaView, RiwayatPengajuanDetailView, RiwayatPersetujuanDetailJWTView, ProfileView, PendaftaranAkunListView, PendaftaranAkunDetailView, DashboardView, DownloadBerkasView, ProtectedRegistrationFileView, ProtectedApplicationFileView
 
 urlpatterns = [
